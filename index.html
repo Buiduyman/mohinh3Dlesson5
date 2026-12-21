@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math 9 – Lesson 5: Inequalities and Their Properties (3D Interactive Studio)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js & OrbitControls (r128) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            user-select: none;
+            background: #e0f2fe;
+        }
+        .font-mono-math {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Glassmorphism Studio Panels */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.18);
+        }
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.1);
+        }
+        /* Custom Scrollbar */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(241, 245, 249, 0.7);
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Speaking Pulse Animation */
+        @keyframes speakPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); }
+            50% { transform: scale(1.06); box-shadow: 0 0 0 6px rgba(37, 99, 235, 0); }
+        }
+        .speaking-active {
+            animation: speakPulse 1s infinite;
+            background-color: #2563eb !important;
+            color: #ffffff !important;
+        }
+        /* Floating 3D Hotspot Anchors */
+        .scene-label {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            pointer-events: auto;
+            cursor: pointer;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+        .scene-label:hover {
+            transform: translate(-50%, -108%) scale(1.05);
+            z-index: 30;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen relative text-slate-800">
+
+    <!-- Fullscreen 3D Canvas Container -->
+    <div id="canvas-container" class="w-full h-full absolute inset-0 z-0"></div>
+
+    <!-- Floating 3D Hotspot Labels Layer -->
+    <div id="labels-layer" class="absolute inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+    <!-- Top Studio Header Bar -->
+    <header class="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <!-- Title Badge -->
+        <div class="glass-pill rounded-2xl px-4 py-2.5 flex items-center gap-3 pointer-events-auto max-w-full">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 via-amber-500 to-indigo-600 text-white flex items-center justify-center font-extrabold text-base shadow-md shrink-0">
+                3D
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 border border-orange-200">Math 9 • Lesson 5</span>
+                    <button onclick="speakEnglish('Lesson 5: Inequalities and Their Properties.', this)" title="Listen to Title (English Only)" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-blue-600 text-slate-600 hover:text-white flex items-center justify-center transition text-xs">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
+                <h1 class="text-xs sm:text-sm md:text-base font-extrabold text-slate-900 truncate">
+                    Inequalities and Their Properties
+                </h1>
+                <p id="header-vi-sub" class="text-[11px] font-semibold text-indigo-600 truncate">
+                    Bài 5: Bất đẳng thức và tính chất
+                </p>
+            </div>
+        </div>
+
+        <!-- Global Controls: Bilingual Toggle, Speed, Auto-Read, Stop, Reset -->
+        <div class="glass-pill rounded-2xl p-1.5 flex flex-wrap items-center gap-1.5 pointer-events-auto">
+            <!-- Bilingual Switch -->
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="Language Display Mode">
+                <button id="btn-lang-en" onclick="setTranslationMode(false)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                    <span>🇬🇧 English Only</span>
+                </button>
+                <button id="btn-lang-envi" onclick="setTranslationMode(true)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm">
+                    <span>🇻🇳 EN + VI Dịch</span>
+                </button>
+            </div>
+
+            <!-- Speech Speed Toggle -->
+            <button id="btn-speed" onclick="toggleSpeechRate()" title="Toggle English Speech Rate (1.0x Normal / 0.75x Slow)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-gauge-high text-blue-600"></i>
+                <span id="speed-label">1.0x Normal</span>
+            </button>
+
+            <!-- Auto-Speak on 3D Click -->
+            <button id="btn-autospeak" onclick="toggleAutoSpeak()" title="Auto-read English when clicking 3D objects" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-ear-listen"></i>
+                <span class="hidden sm:inline" id="autospeak-label">Auto-Read: ON</span>
+            </button>
+
+            <!-- Stop Audio Button -->
+            <button onclick="stopSpeech()" title="Stop English Audio" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-600 hover:text-white text-xs font-bold flex items-center gap-1 transition">
+                <i class="fa-solid fa-stop"></i>
+                <span class="hidden md:inline">Stop</span>
+            </button>
+
+            <!-- Reset Camera -->
+            <button onclick="focusCluster('overview')" title="Reset 3D Camera View" class="p-2 rounded-xl bg-slate-100 hover:bg-blue-600 text-slate-700 hover:text-white transition text-xs">
+                <i class="fa-solid fa-house"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Bottom 3D Cluster Navigation Dock -->
+    <nav class="absolute bottom-3 left-3 right-3 lg:right-[455px] z-20 flex justify-center pointer-events-none">
+        <div class="glass-pill rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto max-w-full pointer-events-auto">
+            <button onclick="focusCluster('overview')" data-nav="overview" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 bg-slate-900 text-white shadow-sm">
+                <i class="fa-solid fa-cubes"></i>
+                <span>All Models</span>
+            </button>
+            <button onclick="focusCluster('properties')" data-nav="properties" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 text-slate-700 hover:bg-orange-50">
+                <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                <span>1. 3 Basic Properties</span>
+            </button>
+            <button onclick="focusCluster('symbols')" data-nav="symbols" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 text-slate-700 hover:bg-sky-50">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                <span>2. Types & Symbols</span>
+            </button>
+            <button onclick="focusCluster('scale')" data-nav="scale" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 text-slate-700 hover:bg-rose-50">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span>3. Balance & Sign Flip</span>
+            </button>
+            <button onclick="focusCluster('keynotes')" data-nav="keynotes" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 text-slate-700 hover:bg-emerald-50">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span>4. Key Notes & a² ≥ 0</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Drawer Toggle -->
+    <button id="toggle-panel-btn" onclick="toggleSidePanel()" class="fixed bottom-16 right-3 lg:hidden z-30 w-12 h-12 rounded-2xl bg-indigo-600 text-white shadow-xl flex items-center justify-center text-lg border border-indigo-400">
+        <i class="fa-solid fa-book-open"></i>
+    </button>
+
+    <!-- Right Interactive Learning & Vocabulary Drawer -->
+    <aside id="side-panel" class="fixed top-20 bottom-3 right-3 w-[calc(100vw-1.5rem)] sm:w-[430px] z-20 glass-panel rounded-3xl flex flex-col overflow-hidden transition-transform duration-300">
+        <!-- 3 Main Tabs matching the specification -->
+        <div class="p-2.5 border-b border-slate-200/80 bg-white/70 flex items-center gap-1.5 shrink-0">
+            <button onclick="switchTab('diagram')" id="tab-diagram" class="flex-1 py-2 px-2 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-sm flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-diagram-project"></i>
+                <span>Sơ đồ & Tính chất</span>
+            </button>
+            <button onclick="switchTab('vocab')" id="tab-vocab" class="flex-1 py-2 px-2 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-spell-check"></i>
+                <span>Từ vựng (10 từ)</span>
+            </button>
+            <button onclick="switchTab('simulator')" id="tab-simulator" class="flex-1 py-2 px-2 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Mô phỏng 3D</span>
+            </button>
+        </div>
+
+        <!-- Scrollable Content Body -->
+        <div id="panel-body" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
+            <!-- Dynamically rendered -->
+        </div>
+
+        <!-- English Audio Status Bar -->
+        <div class="px-4 py-2.5 bg-slate-900 text-white text-xs flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2 truncate">
+                <span id="audio-indicator" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                <span id="audio-status-text" class="truncate text-slate-300">English Audio Ready • Click any 3D object or speaker icon</span>
+            </div>
+            <button onclick="stopSpeech()" class="text-slate-400 hover:text-rose-400 ml-2 shrink-0 transition" title="Stop Audio">
+                <i class="fa-solid fa-stop-circle text-sm"></i>
+            </button>
+        </div>
+    </aside>
+
+    <script>
+        // =========================================================================
+        // 1. LESSON 5 CURRICULUM DATA (Verified from all 3 Lesson 5 Images)
+        // =========================================================================
+        const LESSON5_DATA = {
+            clusters: {
+                overview: {
+                    id: 'overview',
+                    badge: 'Math 9 • Lesson 5 3D Classroom',
+                    badgeColor: 'bg-indigo-100 text-indigo-700',
+                    titleEn: 'Lesson 5: Inequalities and Their Properties',
+                    titleVi: 'Bài 5: Bất đẳng thức và tính chất',
+                    speechEn: 'Lesson 5: Inequalities and their properties. Click any of the four 3D stations on the stage to explore basic properties, inequality symbols, the balance sign-flip simulator, and key notes.',
+                    descEn: 'Explore the 4 interactive 3D models on the stage. Click any 3D object or use the bottom dock to zoom in, hear English pronunciation, and test inequality operations live.',
+                    descVi: 'Khám phá 4 cụm mô hình 3D tương tác trên sân khấu. Nhấp vào từng mô hình 3D hoặc thanh điều hướng bên dưới để phóng to, nghe phát âm tiếng Anh và thử nghiệm đổi chiều bất đẳng thức trực tiếp.'
+                },
+                properties: {
+                    id: 'properties',
+                    badge: 'Cluster 1 • Basic Properties',
+                    badgeColor: 'bg-orange-100 text-orange-700',
+                    titleEn: '3 Basic Properties of Inequalities',
+                    titleVi: '3 tính chất cơ bản của bất đẳng thức',
+                    speechEn: 'Three basic properties of inequalities. Property 1: Transitive property. If a is less than b and b is less than c, then a is less than c. Property 2: Addition property. Add the same number c to both sides: a is less than b implies a plus c is less than b plus c, preserving the same direction. Property 3: Multiplication property. Multiply by a positive number c greater than zero preserves direction: a c is less than b c. Multiply by a negative number c less than zero reverses the inequality sign: a c is greater than b c.',
+                    list: [
+                        {
+                            num: 1,
+                            color: 'orange',
+                            enTitle: 'Property 1: Transitive Property',
+                            viTitle: 'Tính chất 1: Tính chất bắc cầu',
+                            formula: 'If  a < b  and  b < c,  then  a < c',
+                            enDesc: 'If the first quantity is less than the second, and the second is less than the third, then the first is less than the third.',
+                            viDesc: 'Nếu a < b và b < c thì a < c (tính chất bắc cầu cũng đúng với các dấu >, ≤, ≥).',
+                            speech: 'Property 1: Transitive property. If a is less than b and b is less than c, then a is less than c.'
+                        },
+                        {
+                            num: 2,
+                            color: 'amber',
+                            enTitle: 'Property 2: Addition Property',
+                            viTitle: 'Tính chất 2: Liên hệ giữa thứ tự và phép cộng',
+                            formula: 'a < b   ⇒   a + c < b + c   (same sense / direction)',
+                            enDesc: 'Adding (or subtracting) the same real number c to both sides preserves the inequality direction.',
+                            viDesc: 'Khi cộng cùng một số c vào hai vế của một bất đẳng thức, ta được bất đẳng thức mới cùng chiều với bất đẳng thức đã cho.',
+                            speech: 'Property 2: Addition property. Add the same number c to both sides: a is less than b implies a plus c is less than b plus c, same direction.'
+                        },
+                        {
+                            num: 3,
+                            color: 'rose',
+                            enTitle: 'Property 3: Multiplication Property',
+                            viTitle: 'Tính chất 3: Liên hệ giữa thứ tự và phép nhân',
+                            formula: 'c > 0: a < b ⇒ ac < bc   |   c < 0: a < b ⇒ ac > bc (REVERSE!)',
+                            enDesc: 'Multiplying by positive (c > 0) preserves direction. Multiplying by negative (c < 0) REVERSES the inequality sign!',
+                            viDesc: 'Nhân hai vế với số dương (c > 0) thì giữ nguyên chiều. Nhân hai vế với số âm (c < 0) thì PHẢI ĐỔI CHIỀU bất đẳng thức!',
+                            speech: 'Property 3: Multiplication property. Multiply by positive c greater than zero preserves direction: a c is less than b c. Multiply by negative c less than zero reverses the inequality sign: a c is greater than b c!'
+                        }
+                    ]
+                },
+                symbols: {
+                    id: 'symbols',
+                    badge: 'Cluster 2 • Types & Symbols',
+                    badgeColor: 'bg-sky-100 text-sky-700',
+                    titleEn: 'Types of Inequalities & Symbols',
+                    titleVi: 'Các dạng bất đẳng thức & Kí hiệu',
+                    speechEn: 'Types of inequalities and symbols. Strict inequalities: a is strictly less than b, and a is strictly greater than b. Non-strict inequalities: a is less than or equal to b, meaning at most; and a is greater than or equal to b, meaning at least. Same direction: a is less than b and c is less than d. Opposite direction: a is less than b and c is greater than d.',
+                    strictList: [
+                        {
+                            sym: 'a < b',
+                            type: 'Strict • Open circle ○',
+                            en: 'a is strictly less than b',
+                            vi: 'a nhỏ hơn b (bất đẳng thức ngặt)',
+                            speech: 'a is strictly less than b.'
+                        },
+                        {
+                            sym: 'a > b',
+                            type: 'Strict • Open circle ○',
+                            en: 'a is strictly greater than b',
+                            vi: 'a lớn hơn b (bất đẳng thức ngặt)',
+                            speech: 'a is strictly greater than b.'
+                        },
+                        {
+                            sym: 'a ≤ b',
+                            type: 'Non-strict • Closed dot ●',
+                            en: 'a is less than or equal to b (at most)',
+                            vi: 'a nhỏ hơn hoặc bằng b (không vượt quá, tối đa)',
+                            speech: 'a is less than or equal to b, meaning at most.'
+                        },
+                        {
+                            sym: 'a ≥ b',
+                            type: 'Non-strict • Closed dot ●',
+                            en: 'a is greater than or equal to b (at least)',
+                            vi: 'a lớn hơn hoặc bằng b (ít nhất, tối thiểu)',
+                            speech: 'a is greater than or equal to b, meaning at least.'
+                        }
+                    ],
+                    directions: [
+                        {
+                            enTitle: 'Same sense / Same direction',
+                            viTitle: 'Bất đẳng thức cùng chiều',
+                            example: 'a < b   and   c < d',
+                            speech: 'Same sense or same direction: a is less than b and c is less than d.'
+                        },
+                        {
+                            enTitle: 'Opposite sense / Opposite direction',
+                            viTitle: 'Bất đẳng thức ngược chiều',
+                            example: 'a < b   and   c > d',
+                            speech: 'Opposite sense or opposite direction: a is less than b and c is greater than d.'
+                        }
+                    ]
+                },
+                scale: {
+                    id: 'scale',
+                    badge: 'Cluster 3 • 3D Balance & Sign Flip',
+                    badgeColor: 'bg-rose-100 text-rose-700',
+                    titleEn: 'Left-Hand Side (LHS), Right-Hand Side (RHS) & Sign Flip',
+                    titleVi: 'Vế trái (LHS), Vế phải (RHS) & Quy tắc đổi chiều bất đẳng thức',
+                    formula: 'LHS  < / > / ≤ / ≥  RHS',
+                    speechEn: 'Inequality balance scale. Compare the left-hand side and the right-hand side. When multiplying or dividing both sides by a negative number, the central inequality sign flips direction immediately!',
+                    descEn: 'In an inequality a < b, the expression on the left is the Left-Hand Side (LHS) and the expression on the right is the Right-Hand Side (RHS). Use the 3D Simulator tab to see how adding c or multiplying by negative c affects the balance!',
+                    descVi: 'Trong bất đẳng thức a < b, biểu thức bên trái là Vế trái (LHS) và biểu thức bên phải là Vế phải (RHS). Hãy mở tab Mô phỏng 3D để xem cân bập bênh và dấu bất đẳng thức tự động lật chiều khi nhân với số âm c < 0!'
+                },
+                keynotes: {
+                    id: 'keynotes',
+                    badge: 'Cluster 4 • Key Notes & Parabolic Bowl',
+                    badgeColor: 'bg-emerald-100 text-emerald-700',
+                    titleEn: 'Key Notes, Non-Negative Square & 4-Step Workflow',
+                    titleVi: 'Lưu ý trọng tâm, Bình phương không âm (a² ≥ 0) & Quy trình 4 bước',
+                    speechEn: 'Key notes for inequalities. First, when you multiply or divide by a negative number, you must reverse the inequality sign! Second, when you add or subtract any number, the direction of the inequality never changes. Third, non-negative square: a squared is greater than or equal to zero for any real number a.',
+                    notes: [
+                        {
+                            icon: 'fa-triangle-exclamation',
+                            color: 'rose',
+                            enTitle: '1. Multiply/Divide by negative: MUST REVERSE inequality sign!',
+                            viTitle: 'Nhân/Chia số âm PHẢI ĐỔI CHIỀU BĐT (rất dễ quên!)',
+                            enDesc: 'Common mistake alert! For c < 0: if a < b then ac > bc and a/c > b/c.',
+                            viDesc: 'Lỗi sai rất hay gặp! Với c < 0: nếu a < b thì ac > bc và a/c > b/c.',
+                            speech: 'Key Note 1: Multiply or divide by a negative number: you must reverse the inequality sign! This is a very common mistake.'
+                        },
+                        {
+                            icon: 'fa-arrows-left-right',
+                            color: 'blue',
+                            enTitle: '2. Add or subtract any number: direction NEVER CHANGES',
+                            viTitle: 'Cộng trừ số bất kỳ: chiều BĐT luôn KHÔNG ĐỔI',
+                            enDesc: 'Whether c is positive, negative, or zero, a < b always implies a + c < b + c and a − c < b − c.',
+                            viDesc: 'Dù c dương, âm hay bằng 0, từ a < b luôn suy ra a + c < b + c và a − c < b − c.',
+                            speech: 'Key Note 2: Add or subtract any number: the direction of the inequality never changes.'
+                        },
+                        {
+                            icon: 'fa-square-root-variable',
+                            color: 'emerald',
+                            enTitle: '3. Non-negative square: a² ≥ 0 for any real number a',
+                            viTitle: 'Bình phương không âm: a² ≥ 0 với mọi số thực a',
+                            enDesc: 'The square of any real number is always greater than or equal to zero (a² = 0 only when a = 0).',
+                            viDesc: 'Bình phương của mọi số thực luôn lớn hơn hoặc bằng 0 (dấu "=" xảy ra khi và chỉ khi a = 0).',
+                            speech: 'Key Note 3: Non-negative square: a squared is greater than or equal to zero for any real number a.'
+                        }
+                    ],
+                    workflow: [
+                        { en: '1. Identify direction', vi: 'Xác định chiều' },
+                        { en: '2. Transform sides', vi: 'Biến đổi vế' },
+                        { en: '3. Reverse sign if c < 0', vi: 'Đổi chiều nếu nhân số âm' },
+                        { en: '4. Conclusion', vi: 'Kết luận' }
+                    ]
+                }
+            },
+
+            // All 10 Vocabulary Items from Image 3 with IPA and Vietnamese translations
+            vocabulary: [
+                {
+                    id: 1,
+                    en: 'inequality',
+                    ipa: '/ˌɪnɪˈkwɒləti/',
+                    vi: 'bất đẳng thức',
+                    example: 'a > b,  a < b',
+                    color: 'rose'
+                },
+                {
+                    id: 2,
+                    en: 'left-hand side (LHS)',
+                    ipa: '/left hænd saɪd/',
+                    vi: 'vế trái',
+                    example: 'in a > b, LHS is a',
+                    color: 'emerald'
+                },
+                {
+                    id: 3,
+                    en: 'right-hand side (RHS)',
+                    ipa: '/raɪt hænd saɪd/',
+                    vi: 'vế phải',
+                    example: 'in a > b, RHS is b',
+                    color: 'sky'
+                },
+                {
+                    id: 4,
+                    en: 'transitive property',
+                    ipa: '/ˈtrænsɪtɪv ˈprɒpəti/',
+                    vi: 'tính chất bắc cầu',
+                    example: 'if a < b and b < c ⇒ a < c',
+                    color: 'orange'
+                },
+                {
+                    id: 5,
+                    en: 'same direction',
+                    ipa: '/seɪm daɪˈrekʃn/',
+                    vi: 'cùng chiều',
+                    example: 'a < b and c < d',
+                    color: 'purple'
+                },
+                {
+                    id: 6,
+                    en: 'opposite direction',
+                    ipa: '/ˈɒpəzɪt daɪˈrekʃn/',
+                    vi: 'ngược chiều',
+                    example: 'a < b and c > d',
+                    color: 'indigo'
+                },
+                {
+                    id: 7,
+                    en: 'inequality sign',
+                    ipa: '/ˌɪnɪˈkwɒləti saɪn/',
+                    vi: 'dấu bất đẳng thức',
+                    example: '>,  <,  ≥,  ≤',
+                    color: 'lime'
+                },
+                {
+                    id: 8,
+                    en: 'addition property',
+                    ipa: '/əˈdɪʃn ˈprɒpəti/',
+                    vi: 'liên hệ giữa thứ tự & phép cộng',
+                    example: 'a < b ⇒ a + c < b + c',
+                    color: 'blue'
+                },
+                {
+                    id: 9,
+                    en: 'multiplication (c > 0)',
+                    ipa: '/ˌmʌltɪplɪˈkeɪʃn/',
+                    vi: 'nhân với số dương (cùng chiều)',
+                    example: 'a < b, c > 0 ⇒ ac < bc',
+                    color: 'amber'
+                },
+                {
+                    id: 10,
+                    en: 'multiplication (c < 0)',
+                    ipa: '/ˌmʌltɪplɪˈkeɪʃn/',
+                    vi: 'nhân với số âm (đổi chiều)',
+                    example: 'a < b, c < 0 ⇒ ac > bc (reverse sign!)',
+                    color: 'teal'
+                }
+            ]
+        };
+
+        // =========================================================================
+        // 2. APPLICATION STATE & STRICT ENGLISH-ONLY SPEECH ENGINE
+        // =========================================================================
+        const state = {
+            showVietnamese: true,
+            activeCluster: 'overview',
+            activeTab: 'diagram',
+            autoSpeak: true,
+            speechRate: 1.0,
+            // Interactive 3D Simulator state
+            simA: -3,
+            simB: 2,
+            simOp: 'mul', // 'add' | 'mul'
+            simC: -2,
+            simSquareA: -2.0
+        };
+
+        let selectedEnVoice = null;
+
+        function initEnglishVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const load = () => {
+                const voices = window.speechSynthesis.getVoices();
+                selectedEnVoice =
+                    voices.find(v => v.lang === 'en-US' && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha'))) ||
+                    voices.find(v => v.lang === 'en-GB' && v.name.includes('Google')) ||
+                    voices.find(v => v.lang.startsWith('en-')) ||
+                    null;
+            };
+            load();
+            window.speechSynthesis.onvoiceschanged = load;
+        }
+
+        /**
+         * Strictly reads ONLY English text via Web Speech API (en-US).
+         * Never speaks Vietnamese.
+         */
+        function speakEnglish(text, btnEl = null) {
+            if (!('speechSynthesis' in window)) {
+                updateAudioStatus('Speech synthesis is not supported in this browser.');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            document.querySelectorAll('.speaking-active').forEach(el => el.classList.remove('speaking-active'));
+
+            const cleanText = text
+                .replace(/≤/g, ' is less than or equal to ')
+                .replace(/≥/g, ' is greater than or equal to ')
+                .replace(/≠/g, ' is not equal to ')
+                .replace(/⇒/g, ' implies ')
+                .replace(/a²/g, 'a squared');
+
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'en-US';
+            if (selectedEnVoice) utterance.voice = selectedEnVoice;
+            utterance.rate = state.speechRate;
+            utterance.pitch = 1.02;
+
+            utterance.onstart = () => {
+                if (btnEl) btnEl.classList.add('speaking-active');
+                document.getElementById('audio-indicator').className = 'w-2 h-2 rounded-full bg-blue-400 animate-ping shrink-0';
+                updateAudioStatus(`Speaking (${state.speechRate}x): "${text}"`);
+            };
+
+            utterance.onend = () => {
+                if (btnEl) btnEl.classList.remove('speaking-active');
+                document.getElementById('audio-indicator').className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                updateAudioStatus('English Audio Ready • Click any 3D object or speaker icon');
+            };
+
+            utterance.onerror = () => {
+                if (btnEl) btnEl.classList.remove('speaking-active');
+                document.getElementById('audio-indicator').className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopSpeech() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.querySelectorAll('.speaking-active').forEach(el => el.classList.remove('speaking-active'));
+            document.getElementById('audio-indicator').className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+            updateAudioStatus('Audio Stopped');
+        }
+
+        function updateAudioStatus(msg) {
+            const el = document.getElementById('audio-status-text');
+            if (el) el.textContent = msg;
+        }
+
+        function setTranslationMode(enableVi) {
+            state.showVietnamese = enableVi;
+            const btnEn = document.getElementById('btn-lang-en');
+            const btnEnVi = document.getElementById('btn-lang-envi');
+            const sub = document.getElementById('header-vi-sub');
+
+            if (enableVi) {
+                btnEnVi.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm';
+                btnEn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+                sub.classList.remove('hidden');
+            } else {
+                btnEn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-sm';
+                btnEnVi.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+                sub.classList.add('hidden');
+            }
+            renderPanelContent();
+            updateHotspotLabelsText();
+        }
+
+        function toggleSpeechRate() {
+            state.speechRate = state.speechRate === 1.0 ? 0.75 : 1.0;
+            document.getElementById('speed-label').textContent = state.speechRate === 1.0 ? '1.0x Normal' : '0.75x Slow';
+        }
+
+        function toggleAutoSpeak() {
+            state.autoSpeak = !state.autoSpeak;
+            const btn = document.getElementById('btn-autospeak');
+            const lbl = document.getElementById('autospeak-label');
+            if (state.autoSpeak) {
+                btn.className = 'px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold flex items-center gap-1.5 transition';
+                lbl.textContent = 'Auto-Read: ON';
+            } else {
+                btn.className = 'px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200 text-xs font-bold flex items-center gap-1.5 transition';
+                lbl.textContent = 'Auto-Read: OFF';
+            }
+        }
+
+        function toggleSidePanel() {
+            document.getElementById('side-panel').classList.toggle('translate-x-[110%]');
+        }
+
+        function switchTab(tab) {
+            state.activeTab = tab;
+            ['diagram', 'vocab', 'simulator'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tab) {
+                    btn.className = 'flex-1 py-2 px-2 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-sm flex items-center justify-center gap-1.5';
+                } else {
+                    btn.className = 'flex-1 py-2 px-2 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5';
+                }
+            });
+            renderPanelContent();
+        }
+
+        // =========================================================================
+        // 3. SIDE PANEL RENDERING (Sơ đồ & Tính chất, Từ vựng 10 từ, Mô phỏng 3D)
+        // =========================================================================
+        function renderPanelContent() {
+            const container = document.getElementById('panel-body');
+            if (!container) return;
+
+            if (state.activeTab === 'vocab') {
+                renderVocabularyTab(container);
+            } else if (state.activeTab === 'simulator') {
+                renderSimulatorTab(container);
+            } else {
+                renderDiagramTab(container);
+            }
+        }
+
+        function renderDiagramTab(container) {
+            const data = LESSON5_DATA.clusters[state.activeCluster] || LESSON5_DATA.clusters.overview;
+            const vi = state.showVietnamese;
+
+            let html = `
+                <!-- Active Station Header Card -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${data.badgeColor}">${data.badge}</span>
+                        <button onclick="speakEnglish(\`${data.speechEn.replace(/"/g, "'")}\`, this)" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white text-xs font-bold flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span>Listen (EN)</span>
+                        </button>
+                    </div>
+                    <h2 class="text-base font-extrabold text-slate-900 leading-snug">${data.titleEn}</h2>
+                    ${vi ? `<p class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-100"><i class="fa-solid fa-language mr-1"></i> ${data.titleVi}</p>` : ''}
+                    ${data.formula ? `<div class="font-mono-math text-xs font-bold text-slate-800 bg-slate-100 px-3 py-2 rounded-xl border border-slate-200">${data.formula}</div>` : ''}
+                    ${data.descEn ? `<p class="text-xs text-slate-600 leading-relaxed">${data.descEn}</p>` : ''}
+                    ${vi && data.descVi ? `<p class="text-xs text-slate-500 italic leading-relaxed border-l-2 border-indigo-400 pl-2.5">${data.descVi}</p>` : ''}
+                </div>
+            `;
+
+            if (state.activeCluster === 'overview') {
+                html += `
+                    <div class="space-y-2">
+                        <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">Select a 3D Model Station</h3>
+                        ${[
+                            { key: 'properties', icon: 'fa-stairs', color: 'orange', en: '1. 3 Basic Properties (Transitive, Addition, Multiplication)', vi: '3 tính chất cơ bản (Bắc cầu, Phép cộng, Phép nhân)' },
+                            { key: 'symbols', icon: 'fa-less-than-equal', color: 'sky', en: '2. Types of Inequalities & Number Line Symbols', vi: 'Các dạng bất đẳng thức (<, >, ≤, ≥) & Cùng/Ngược chiều' },
+                            { key: 'scale', icon: 'fa-scale-unbalanced', color: 'rose', en: '3. Balance Scale & Negative Sign-Flip Lab', vi: 'Cân bập bênh LHS/RHS & Quy tắc đổi chiều khi c < 0' },
+                            { key: 'keynotes', icon: 'fa-shield-halved', color: 'emerald', en: '4. Key Notes, Non-Negative Square (a² ≥ 0) & Workflow', vi: 'Lưu ý trọng tâm, Bình phương không âm & Quy trình 4 bước' }
+                        ].map(item => `
+                            <button onclick="focusCluster('${item.key}')" class="w-full text-left bg-white hover:bg-${item.color}-50/70 p-3 rounded-2xl border border-slate-200 transition flex items-center gap-3 group shadow-xs">
+                                <div class="w-10 h-10 rounded-xl bg-${item.color}-100 text-${item.color}-600 flex items-center justify-center text-base shrink-0 group-hover:scale-105 transition">
+                                    <i class="fa-solid ${item.icon}"></i>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-xs font-bold text-slate-800 truncate">${item.en}</div>
+                                    ${vi ? `<div class="text-[11px] text-slate-500 truncate">${item.vi}</div>` : ''}
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-slate-300 group-hover:text-${item.color}-500 text-xs"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (state.activeCluster === 'properties') {
+                html += `<div class="space-y-2.5">`;
+                data.list.forEach(p => {
+                    html += `
+                        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold text-${p.color}-600">${p.enTitle}</span>
+                                <button onclick="speakEnglish(\`${p.speech}\`, this)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-600 flex items-center justify-center transition text-xs shrink-0" title="Listen Property ${p.num}">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+                            ${vi ? `<div class="text-xs font-bold text-indigo-600">${p.viTitle}</div>` : ''}
+                            <div class="font-mono-math text-xs font-bold bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-800">${p.formula}</div>
+                            <p class="text-xs text-slate-600 leading-relaxed">${p.enDesc}</p>
+                            ${vi ? `<p class="text-[11px] text-slate-500 bg-slate-50 p-2 rounded-lg">${p.viDesc}</p>` : ''}
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            } else if (state.activeCluster === 'symbols') {
+                html += `
+                    <div class="space-y-2.5">
+                        <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">Strict & Non-Strict Inequalities ${vi ? '(BĐT ngặt & không ngặt)' : ''}</h3>
+                        <div class="grid grid-cols-1 gap-2">
+                            ${data.strictList.map(s => `
+                                <div onclick="speakEnglish(\`${s.speech}\`, this)" class="bg-white hover:bg-sky-50/60 p-3 rounded-2xl border border-slate-200 flex items-center justify-between gap-2 cursor-pointer transition group">
+                                    <div class="flex items-center gap-3">
+                                        <span class="font-mono-math text-sm font-extrabold px-2.5 py-1.5 rounded-xl bg-sky-100 text-sky-800 shrink-0">${s.sym}</span>
+                                        <div>
+                                            <div class="text-xs font-bold text-slate-800">${s.en}</div>
+                                            <div class="text-[10px] font-semibold text-slate-400">${s.type}</div>
+                                            ${vi ? `<div class="text-[11px] font-semibold text-indigo-600 mt-0.5">${s.vi}</div>` : ''}
+                                        </div>
+                                    </div>
+                                    <button type="button" class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-blue-600 group-hover:text-white text-slate-600 flex items-center justify-center text-xs shrink-0">
+                                        <i class="fa-solid fa-volume-high"></i>
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1 pt-1">Same Sense & Opposite Sense ${vi ? '(Cùng chiều & Ngược chiều)' : ''}</h3>
+                        ${data.directions.map(d => `
+                            <div class="bg-white p-3 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-xs font-extrabold text-slate-800">${d.enTitle} ${vi ? `<span class="text-indigo-600 font-semibold">(${d.viTitle})</span>` : ''}</div>
+                                    <div class="font-mono-math text-xs font-bold text-sky-700 mt-1">${d.example}</div>
+                                </div>
+                                <button onclick="speakEnglish(\`${d.speech}\`, this)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-600 flex items-center justify-center text-xs shrink-0">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (state.activeCluster === 'scale') {
+                html += `
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-rose-800 uppercase"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Golden Sign-Flip Rule</span>
+                            <button onclick="speakEnglish('When multiplying or dividing both sides by a negative number, you must reverse the inequality sign!', this)" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold">
+                                <i class="fa-solid fa-volume-high mr-1"></i> Listen
+                            </button>
+                        </div>
+                        <div class="font-mono-math text-xs bg-white p-2.5 rounded-xl border border-rose-200 text-slate-800 space-y-1">
+                            <div>• −3 &lt; −1   (multiply by −2 &lt; 0)</div>
+                            <div class="text-rose-600 font-bold">⇒ (−3)×(−2) &gt; (−1)×(−2)  ⇔  6 &gt; 2</div>
+                        </div>
+                        ${vi ? `<p class="text-xs text-rose-700 font-medium">Khi nhân hoặc chia hai vế của bất đẳng thức với một số âm (c &lt; 0), dấu bất đẳng thức lập tức đổi chiều!</p>` : ''}
+                        <button onclick="switchTab('simulator')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>Launch Live 3D Sign-Flip Simulator</span>
+                        </button>
+                    </div>
+                `;
+            } else if (state.activeCluster === 'keynotes') {
+                html += `
+                    <!-- 4-Step Workflow Banner from Image 1 & 2 -->
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-extrabold text-emerald-900 uppercase">4-Step Transformation Workflow</span>
+                            <button onclick="speakEnglish('Step 1: Identify direction. Step 2: Transform sides. Step 3: Reverse sign if multiplying by negative. Step 4: Conclusion.', this)" class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-bold">
+                                <i class="fa-solid fa-volume-high mr-1"></i> Workflow
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-[11px] font-bold text-slate-800">
+                            ${data.workflow.map(w => `
+                                <div class="bg-white p-2 rounded-xl border border-emerald-200">
+                                    <div>${w.en}</div>
+                                    ${vi ? `<div class="text-[10px] text-emerald-700 font-medium">${w.vi}</div>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        ${data.notes.map(n => `
+                            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-1.5">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="flex items-center gap-2 text-xs font-extrabold text-${n.color}-700">
+                                        <i class="fa-solid ${n.icon}"></i>
+                                        <span>${n.enTitle}</span>
+                                    </div>
+                                    <button onclick="speakEnglish(\`${n.speech}\`, this)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-600 flex items-center justify-center text-xs shrink-0">
+                                        <i class="fa-solid fa-volume-high"></i>
+                                    </button>
+                                </div>
+                                ${vi ? `<div class="text-xs font-bold text-indigo-600">${n.viTitle}</div>` : ''}
+                                <p class="text-xs text-slate-600 leading-relaxed">${n.enDesc}</p>
+                                ${vi ? `<p class="text-[11px] text-slate-500 bg-slate-50 p-2 rounded-lg">${n.viDesc}</p>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function renderVocabularyTab(container) {
+            const vi = state.showVietnamese;
+            let html = `
+                <div class="flex items-center justify-between px-1">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-slate-900">Math Vocabulary – Lesson 5 (10 Words)</h2>
+                        ${vi ? `<p class="text-[11px] text-indigo-600 font-medium">Nhấp vào thẻ từ vựng để nghe phát âm tiếng Anh chuẩn</p>` : `<p class="text-[11px] text-slate-500">Click any flashcard to hear English pronunciation</p>`}
+                    </div>
+                    <button onclick="speakEnglish('Lesson 5 Vocabulary: inequality, left-hand side, right-hand side, transitive property, same direction, opposite direction, inequality sign, addition property, multiplication by positive, multiplication by negative.', this)" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition flex items-center gap-1 shrink-0">
+                        <i class="fa-solid fa-play"></i> Read All
+                    </button>
+                </div>
+                <div class="space-y-2.5">
+            `;
+
+            LESSON5_DATA.vocabulary.forEach(item => {
+                const spoken = `${item.en}. Example: ${item.example}`;
+                html += `
+                    <div onclick="speakEnglish(\`${spoken}\`, this)" class="bg-white hover:bg-indigo-50/50 rounded-2xl p-3 border border-slate-200 shadow-xs cursor-pointer transition group">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-start gap-2.5">
+                                <span class="w-6 h-6 rounded-full bg-${item.color}-100 text-${item.color}-700 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                                    ${item.id}
+                                </span>
+                                <div>
+                                    <div class="text-sm font-extrabold text-slate-900 group-hover:text-indigo-700 transition">${item.en}</div>
+                                    <div class="font-mono-math text-[11px] text-slate-500">${item.ipa}</div>
+                                    ${vi ? `<div class="text-xs font-bold text-indigo-600 mt-0.5">${item.vi}</div>` : ''}
+                                </div>
+                            </div>
+                            <button type="button" onclick="event.stopPropagation(); speakEnglish(\`${item.en}\`, this)" class="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white text-slate-600 flex items-center justify-center transition shrink-0" title="Pronounce English word">
+                                <i class="fa-solid fa-volume-high text-xs"></i>
+                            </button>
+                        </div>
+                        <div class="mt-2 pt-1.5 border-t border-slate-100 font-mono-math text-[11px] text-slate-600 flex items-center justify-between gap-2">
+                            <span>${item.example}</span>
+                            <button type="button" onclick="event.stopPropagation(); speakEnglish(\`${item.example}\`, this)" class="text-indigo-600 hover:underline font-sans font-semibold shrink-0">
+                                <i class="fa-solid fa-ear-listen"></i> Ex
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        function renderSimulatorTab(container) {
+            const vi = state.showVietnamese;
+            const { simA, simB, simOp, simC, simSquareA } = state;
+
+            const initSign = simA < simB ? '<' : simA > simB ? '>' : '=';
+            const newLHS = simOp === 'add' ? +(simA + simC).toFixed(1) : +(simA * simC).toFixed(1);
+            const newRHS = simOp === 'add' ? +(simB + simC).toFixed(1) : +(simB * simC).toFixed(1);
+            const newSign = newLHS < newRHS ? '<' : newLHS > newRHS ? '>' : '=';
+            const isFlipped = (simOp === 'mul' && simC < 0 && simA !== simB);
+
+            const sqVal = +(simSquareA * simSquareA).toFixed(2);
+
+            const feedbackSpeech = simOp === 'add'
+                ? `Start with ${simA} ${initSign === '<' ? 'is less than' : initSign === '>' ? 'is greater than' : 'equals'} ${simB}. Add ${simC} to both sides. The new left-hand side is ${newLHS} and right-hand side is ${newRHS}. Direction never changes!`
+                : simC < 0
+                    ? `Alert! Multiplying both sides by negative ${simC} reverses the inequality sign! ${newLHS} ${newSign === '<' ? 'is less than' : newSign === '>' ? 'is greater than' : 'equals'} ${newRHS}.`
+                    : `Multiplying by ${simC} preserves direction: ${newLHS} ${newSign === '<' ? 'is less than' : newSign === '>' ? 'is greater than' : 'equals'} ${newRHS}.`;
+
+            container.innerHTML = `
+                <!-- Simulator 1: Balance Scale & Sign Flip Lab -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-indigo-800 uppercase"><i class="fa-solid fa-scale-unbalanced mr-1"></i> 3D Sign-Flip Balance Lab</span>
+                        <button onclick="speakEnglish(\`${feedbackSpeech}\`, this)" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-bold">
+                            <i class="fa-solid fa-volume-high mr-1"></i> Read Result
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span>LHS (a) ${vi ? '/ Vế trái' : ''}</span>
+                                <span class="font-mono-math text-blue-700">${simA}</span>
+                            </div>
+                            <input type="range" min="-6" max="6" step="1" value="${simA}" oninput="updateSim('simA', this.value)" class="w-full accent-blue-600 cursor-pointer">
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span>RHS (b) ${vi ? '/ Vế phải' : ''}</span>
+                                <span class="font-mono-math text-purple-700">${simB}</span>
+                            </div>
+                            <input type="range" min="-6" max="6" step="1" value="${simB}" oninput="updateSim('simB', this.value)" class="w-full accent-purple-600 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- Operation Selector -->
+                    <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                        <button onclick="setSimOp('add')" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition ${simOp === 'add' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600'}">
+                            + Add c (Cộng c)
+                        </button>
+                        <button onclick="setSimOp('mul')" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition ${simOp === 'mul' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600'}">
+                            × Multiply c (Nhân c)
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span>Number c ${simOp === 'mul' && simC < 0 ? '<span class="text-rose-600">(c &lt; 0 Negative!)</span>' : ''}</span>
+                            <span class="font-mono-math ${simOp === 'mul' && simC < 0 ? 'text-rose-600' : 'text-emerald-700'}">c = ${simC}</span>
+                        </div>
+                        <input type="range" min="-4" max="4" step="1" value="${simC}" oninput="updateSim('simC', this.value)" class="w-full accent-rose-600 cursor-pointer">
+                    </div>
+
+                    <!-- Live Equation Output Box -->
+                    <div class="p-3 rounded-xl border ${isFlipped ? 'bg-rose-50 border-rose-300 text-rose-900' : 'bg-emerald-50 border-emerald-200 text-emerald-900'} space-y-1">
+                        <div class="font-mono-math text-xs">Initial: <b>${simA} ${initSign} ${simB}</b></div>
+                        <div class="font-mono-math text-sm font-extrabold">
+                            Result: ${newLHS} <span class="px-2 py-0.5 rounded bg-white border ${isFlipped ? 'border-rose-400 text-rose-600' : 'border-emerald-400 text-emerald-700'}">${newSign}</span> ${newRHS}
+                        </div>
+                        <div class="text-[11px] font-bold pt-0.5">
+                            ${isFlipped
+                                ? `⚠️ Multiplied by negative (c = ${simC} < 0) ⇒ SIGN REVERSED! ${vi ? '(Đổi chiều BĐT!)' : ''}`
+                                : `✓ Direction PRESERVED! ${vi ? '(Giữ nguyên chiều BĐT)' : ''}`}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulator 2: Non-Negative Square Parabolic Bowl (a^2 >= 0) -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-emerald-800 uppercase"><i class="fa-solid fa-superscript mr-1"></i> Non-Negative Square (a² ≥ 0)</span>
+                        <button onclick="speakEnglish('For a equals ${simSquareA}, a squared equals ${sqVal}, which is always greater than or equal to zero.', this)" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">
+                            <i class="fa-solid fa-volume-high mr-1"></i> Read
+                        </button>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span>Real number a ${vi ? '(Số thực a)' : ''}</span>
+                            <span class="font-mono-math text-emerald-700">a = ${simSquareA}</span>
+                        </div>
+                        <input type="range" min="-3" max="3" step="0.5" value="${simSquareA}" oninput="updateSim('simSquareA', this.value)" class="w-full accent-emerald-600 cursor-pointer">
+                    </div>
+                    <div class="font-mono-math text-xs bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 text-emerald-900 font-bold">
+                        a² = (${simSquareA})² = ${sqVal} ≥ 0  ${sqVal === 0 ? '(Minimum at a = 0!)' : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateSim(key, val) {
+            state[key] = parseFloat(val);
+            if (key === 'simSquareA') {
+                focusCluster('keynotes', false);
+            } else {
+                focusCluster('scale', false);
+            }
+            renderSimulatorTab(document.getElementById('panel-body'));
+        }
+
+        function setSimOp(op) {
+            state.simOp = op;
+            focusCluster('scale', false);
+            renderSimulatorTab(document.getElementById('panel-body'));
+        }
+
+        // =========================================================================
+        // 4. THREE.JS 3D INTERACTIVE CLASSROOM STAGE
+        // =========================================================================
+        let scene, camera, renderer, controls, raycaster, mouse;
+        const clickableMeshes = [];
+        const hotspotAnchors = [];
+
+        // Dynamic 3D objects for live animations
+        let propBlocks = [];
+        let scaleBeam, lhsPan, rhsPan, centralSignMesh, centralSignBaseColor = 0x10b981;
+        let parabolaBallMesh;
+
+        const cameraTargetPos = new THREE.Vector3(0, 10.5, 17.5);
+        const controlsTargetLook = new THREE.Vector3(0, 1.5, 0);
+        let isCameraTransitioning = false;
+
+        const CAMERA_VIEWS = {
+            overview:   { pos: new THREE.Vector3(0, 10.6, 17.6), look: new THREE.Vector3(0, 1.4, 0) },
+            properties: { pos: new THREE.Vector3(0, 6.2, 8.2),   look: new THREE.Vector3(0, 2.2, -2.8) },
+            symbols:    { pos: new THREE.Vector3(-7.6, 5.2, 8.2), look: new THREE.Vector3(-6.4, 1.6, 0.8) },
+            scale:      { pos: new THREE.Vector3(0, 5.2, 11.2),  look: new THREE.Vector3(0, 1.8, 4.6) },
+            keynotes:   { pos: new THREE.Vector3(7.6, 5.4, 8.2),  look: new THREE.Vector3(6.4, 1.8, 0.8) }
+        };
+
+        /**
+         * Creates crisp 3D Canvas Signage
+         */
+        function createSignMesh(lines, bgColor = '#ffffff', borderColor = '#3b82f6', width = 3.2, height = 1.45) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = bgColor;
+            ctx.beginPath();
+            ctx.roundRect(10, 10, 492, 236, 30);
+            ctx.fill();
+
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = borderColor;
+            ctx.stroke();
+
+            lines.forEach((line, idx) => {
+                ctx.fillStyle = line.color || '#0f172a';
+                ctx.font = line.font || 'bold 34px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const yPos = (256 / (lines.length + 1)) * (idx + 1);
+                ctx.fillText(line.text, 256, yPos);
+            });
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.anisotropy = 4;
+            const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide });
+            return new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
+        }
+
+        function registerClickable(mesh, clusterId) {
+            mesh.userData.clusterId = clusterId;
+            clickableMeshes.push(mesh);
+        }
+
+        function initThreeScene() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xe0f2fe);
+            scene.fog = new THREE.FogExp2(0xe0f2fe, 0.017);
+
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+            camera.position.copy(CAMERA_VIEWS.overview.pos);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.maxPolarAngle = Math.PI / 2 - 0.05;
+            controls.minDistance = 4.5;
+            controls.maxDistance = 28;
+            controls.target.copy(CAMERA_VIEWS.overview.look);
+            controls.addEventListener('start', () => { isCameraTransitioning = false; });
+
+            // Bright Academic Studio Lighting
+            const hemiLight = new THREE.HemisphereLight(0xffffff, 0xbae6fd, 0.9);
+            hemiLight.position.set(0, 20, 0);
+            scene.add(hemiLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+            dirLight.position.set(10, 18, 12);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            const d = 15;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            scene.add(dirLight);
+
+            // Graph-Paper Floor matching Lesson 5 mind-map aesthetic
+            const floor = new THREE.Mesh(
+                new THREE.CircleGeometry(24, 64),
+                new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 })
+            );
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            const gridHelper = new THREE.GridHelper(32, 32, 0x93c5fd, 0xe2e8f0);
+            gridHelper.position.y = 0.01;
+            scene.add(gridHelper);
+
+            // Build all 4 Clusters
+            buildCluster1_Properties();
+            buildCluster2_Symbols();
+            buildCluster3_Scale();
+            buildCluster4_KeyNotes();
+
+            // Raycasting
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+
+            let downPos = { x: 0, y: 0 };
+            renderer.domElement.addEventListener('pointerdown', (e) => {
+                downPos = { x: e.clientX, y: e.clientY };
+            });
+
+            renderer.domElement.addEventListener('pointerup', (e) => {
+                if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 6) {
+                    const rect = renderer.domElement.getBoundingClientRect();
+                    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                    raycaster.setFromCamera(mouse, camera);
+                    const hits = raycaster.intersectObjects(clickableMeshes, false);
+                    if (hits.length > 0 && hits[0].object.userData.clusterId) {
+                        focusCluster(hits[0].object.userData.clusterId);
+                    }
+                }
+            });
+
+            renderer.domElement.addEventListener('pointermove', (e) => {
+                const rect = renderer.domElement.getBoundingClientRect();
+                mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(mouse, camera);
+                const hits = raycaster.intersectObjects(clickableMeshes, false);
+                renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
+            });
+
+            window.addEventListener('resize', onWindowResize);
+            createHotspotLabels();
+        }
+
+        // -------------------------------------------------------------------------
+        // CLUSTER 1: 3 BASIC PROPERTIES (3 Ascending Blocks a < b < c + Bridge)
+        // -------------------------------------------------------------------------
+        function buildCluster1_Properties() {
+            const group = new THREE.Group();
+            group.position.set(0, 0, -2.8);
+            scene.add(group);
+
+            const base = new THREE.Mesh(
+                new THREE.CylinderGeometry(3.8, 4.1, 0.35, 36),
+                new THREE.MeshStandardMaterial({ color: 0xffedd5, roughness: 0.6 })
+            );
+            base.position.y = 0.175;
+            base.receiveShadow = true;
+            group.add(base);
+            registerClickable(base, 'properties');
+
+            const cols = [
+                { x: -1.9, h: 1.2, color: 0xf97316, title: 'PROP 1: TRANSITIVE', sub: 'a < b & b < c ⇒ a < c' },
+                { x: 0,    h: 2.0, color: 0xf59e0b, title: 'PROP 2: ADDITION',   sub: 'a + c < b + c (Same)' },
+                { x: 1.9,  h: 2.8, color: 0xe11d48, title: 'PROP 3: MULTIPLY',   sub: 'c < 0 ⇒ ac > bc (!)' }
+            ];
+
+            cols.forEach((cfg, idx) => {
+                const block = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.55, cfg.h, 1.55),
+                    new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.3, metalness: 0.15 })
+                );
+                block.position.set(cfg.x, 0.35 + cfg.h / 2, 0);
+                block.castShadow = true;
+                block.receiveShadow = true;
+                group.add(block);
+                registerClickable(block, 'properties');
+                propBlocks.push({ mesh: block, baseY: block.position.y, phase: idx * 1.1 });
+
+                const sign = createSignMesh([
+                    { text: cfg.title, color: '#ffffff', font: 'bold 34px Inter, sans-serif' },
+                    { text: cfg.sub,   color: '#fef08a', font: 'bold 26px JetBrains Mono, monospace' }
+                ], '#1e293b', '#f97316', 1.75, 0.85);
+                sign.position.set(cfg.x, 0.35 + cfg.h + 0.65, 0);
+                group.add(sign);
+                registerClickable(sign, 'properties');
+            });
+
+            hotspotAnchors.push({
+                id: 'properties',
+                pos: new THREE.Vector3(0, 4.35, -2.8),
+                en: '1. 3 Basic Properties',
+                vi: '3 Tính chất cơ bản',
+                badgeClass: 'bg-orange-500 text-white'
+            });
+        }
+
+        // -------------------------------------------------------------------------
+        // CLUSTER 2: TYPES OF INEQUALITIES & SYMBOLS (3D Number Line & Open/Closed Spheres)
+        // -------------------------------------------------------------------------
+        function buildCluster2_Symbols() {
+            const group = new THREE.Group();
+            group.position.set(-6.4, 0, 0.8);
+            scene.add(group);
+
+            const base = new THREE.Mesh(
+                new THREE.CylinderGeometry(2.9, 3.2, 0.32, 32),
+                new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.6 })
+            );
+            base.position.y = 0.16;
+            base.receiveShadow = true;
+            group.add(base);
+            registerClickable(base, 'symbols');
+
+            // 3D Number Line Axis
+            const axis = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.08, 0.08, 4.4, 16),
+                new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.3 })
+            );
+            axis.rotation.z = Math.PI / 2;
+            axis.position.set(0, 1.35, 0.5);
+            group.add(axis);
+            registerClickable(axis, 'symbols');
+
+            // Open Sphere (Strict: <, >)
+            const openSphere = new THREE.Mesh(
+                new THREE.TorusGeometry(0.32, 0.09, 16, 32),
+                new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.3 })
+            );
+            openSphere.position.set(-1.1, 1.35, 0.5);
+            group.add(openSphere);
+            registerClickable(openSphere, 'symbols');
+
+            // Solid Closed Sphere (Non-strict: <=, >=)
+            const closedSphere = new THREE.Mesh(
+                new THREE.SphereGeometry(0.34, 24, 24),
+                new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.25 })
+            );
+            closedSphere.position.set(1.1, 1.35, 0.5);
+            closedSphere.castShadow = true;
+            group.add(closedSphere);
+            registerClickable(closedSphere, 'symbols');
+
+            // Ray connecting open & closed endpoints
+            const rayBar = new THREE.Mesh(
+                new THREE.BoxGeometry(2.2, 0.16, 0.16),
+                new THREE.MeshStandardMaterial({ color: 0x38bdf8 })
+            );
+            rayBar.position.set(0, 1.35, 0.5);
+            group.add(rayBar);
+
+            const sign = createSignMesh([
+                { text: 'STRICT: < , >   (○)', color: '#0369a1', font: 'bold 34px JetBrains Mono, monospace' },
+                { text: 'NON-STRICT: ≤ , ≥ (●)', color: '#1e3a8a', font: 'bold 34px JetBrains Mono, monospace' }
+            ], '#f0f9ff', '#0284c7', 3.1, 1.35);
+            sign.position.set(0, 3.1, -0.4);
+            sign.rotation.y = Math.PI / 6;
+            group.add(sign);
+            registerClickable(sign, 'symbols');
+
+            hotspotAnchors.push({
+                id: 'symbols',
+                pos: new THREE.Vector3(-6.4, 4.0, 0.8),
+                en: '2. Types & Symbols',
+                vi: 'Các dạng BĐT & Kí hiệu',
+                badgeClass: 'bg-sky-600 text-white'
+            });
+        }
+
+        // -------------------------------------------------------------------------
+        // CLUSTER 3: BALANCE SCALE & SIGN FLIP SIMULATOR (LHS vs RHS)
+        // -------------------------------------------------------------------------
+        function buildCluster3_Scale() {
+            const group = new THREE.Group();
+            group.position.set(0, 0, 4.6);
+            scene.add(group);
+
+            const base = new THREE.Mesh(
+                new THREE.CylinderGeometry(2.5, 2.8, 0.3, 32),
+                new THREE.MeshStandardMaterial({ color: 0xffe4e6, roughness: 0.6 })
+            );
+            base.position.y = 0.15;
+            base.receiveShadow = true;
+            group.add(base);
+            registerClickable(base, 'scale');
+
+            // Central Fulcrum Pillar
+            const pillar = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.15, 0.24, 2.1, 18),
+                new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.4, roughness: 0.3 })
+            );
+            pillar.position.y = 1.2;
+            pillar.castShadow = true;
+            group.add(pillar);
+            registerClickable(pillar, 'scale');
+
+            // Tilting Balance Beam
+            scaleBeam = new THREE.Mesh(
+                new THREE.BoxGeometry(3.5, 0.16, 0.22),
+                new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.45, roughness: 0.25 })
+            );
+            scaleBeam.position.set(0, 2.25, 0);
+            group.add(scaleBeam);
+
+            // Left-Hand Side (LHS) Pan
+            const panGeo = new THREE.CylinderGeometry(0.68, 0.48, 0.16, 22);
+            const panMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.3 });
+
+            lhsPan = new THREE.Group();
+            lhsPan.position.set(-1.55, 1.65, 0);
+            const lhsDisk = new THREE.Mesh(panGeo, panMat);
+            const lhsBlock = new THREE.Mesh(
+                new THREE.BoxGeometry(0.65, 0.65, 0.65),
+                new THREE.MeshStandardMaterial({ color: 0x2563eb })
+            );
+            lhsBlock.position.y = 0.4;
+            lhsPan.add(lhsDisk, lhsBlock);
+            group.add(lhsPan);
+            registerClickable(lhsBlock, 'scale');
+
+            // Right-Hand Side (RHS) Pan
+            rhsPan = new THREE.Group();
+            rhsPan.position.set(1.55, 1.65, 0);
+            const rhsDisk = new THREE.Mesh(panGeo, panMat);
+            const rhsBlock = new THREE.Mesh(
+                new THREE.BoxGeometry(0.65, 0.65, 0.65),
+                new THREE.MeshStandardMaterial({ color: 0x9333ea })
+            );
+            rhsBlock.position.y = 0.4;
+            rhsPan.add(rhsDisk, rhsBlock);
+            group.add(rhsPan);
+            registerClickable(rhsBlock, 'scale');
+
+            // Dynamic Central 3D Inequality Sign Board
+            centralSignMesh = createSignMesh([
+                { text: 'LHS  <  RHS', color: '#047857', font: 'bold 46px JetBrains Mono, monospace' },
+                { text: 'c < 0 ⇒ REVERSE SIGN!', color: '#e11d48', font: 'bold 26px Inter, sans-serif' }
+            ], '#ffffff', '#10b981', 2.9, 1.3);
+            centralSignMesh.position.set(0, 3.35, -0.2);
+            group.add(centralSignMesh);
+            registerClickable(centralSignMesh, 'scale');
+
+            hotspotAnchors.push({
+                id: 'scale',
+                pos: new THREE.Vector3(0, 4.15, 4.6),
+                en: '3. Balance & Sign Flip',
+                vi: 'Cân LHS/RHS & Đổi chiều',
+                badgeClass: 'bg-rose-600 text-white'
+            });
+        }
+
+        // -------------------------------------------------------------------------
+        // CLUSTER 4: KEY NOTES & NON-NEGATIVE SQUARE PARABOLIC BOWL (a^2 >= 0)
+        // -------------------------------------------------------------------------
+        function buildCluster4_KeyNotes() {
+            const group = new THREE.Group();
+            group.position.set(6.4, 0, 0.8);
+            scene.add(group);
+
+            const base = new THREE.Mesh(
+                new THREE.CylinderGeometry(2.9, 3.2, 0.32, 32),
+                new THREE.MeshStandardMaterial({ color: 0xd1fae5, roughness: 0.6 })
+            );
+            base.position.y = 0.16;
+            base.receiveShadow = true;
+            group.add(base);
+            registerClickable(base, 'keynotes');
+
+            // 3D Parabolic Curve y = 0.35 * x^2 + 0.6 representing a^2 >= 0
+            const points = [];
+            for (let x = -2.0; x <= 2.01; x += 0.2) {
+                points.push(new THREE.Vector3(x, 0.6 + 0.45 * x * x, 0.3));
+            }
+            const curve = new THREE.CatmullRomCurve3(points);
+            const tubeGeo = new THREE.TubeGeometry(curve, 36, 0.11, 12, false);
+            const tubeMat = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.25, metalness: 0.2 });
+            const parabolaMesh = new THREE.Mesh(tubeGeo, tubeMat);
+            parabolaMesh.castShadow = true;
+            group.add(parabolaMesh);
+            registerClickable(parabolaMesh, 'keynotes');
+
+            // Baseline y = 0 plane bar
+            const zeroBar = new THREE.Mesh(
+                new THREE.BoxGeometry(4.2, 0.08, 0.8),
+                new THREE.MeshStandardMaterial({ color: 0x065f46 })
+            );
+            zeroBar.position.set(0, 0.45, 0.3);
+            group.add(zeroBar);
+            registerClickable(zeroBar, 'keynotes');
+
+            // Glowing Sphere riding along y = a^2 >= 0
+            parabolaBallMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.28, 24, 24),
+                new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.45 })
+            );
+            parabolaBallMesh.position.set(0, 0.6, 0.3);
+            group.add(parabolaBallMesh);
+            registerClickable(parabolaBallMesh, 'keynotes');
+
+            const sign = createSignMesh([
+                { text: 'a² ≥ 0  (∀ a ∈ ℝ)', color: '#047857', font: 'bold 40px JetBrains Mono, monospace' },
+                { text: 'c < 0 ⇒ REVERSE SIGN!', color: '#be123c', font: 'bold 28px Inter, sans-serif' }
+            ], '#ecfdf5', '#10b981', 3.1, 1.35);
+            sign.position.set(0, 3.25, -0.4);
+            sign.rotation.y = -Math.PI / 6;
+            group.add(sign);
+            registerClickable(sign, 'keynotes');
+
+            hotspotAnchors.push({
+                id: 'keynotes',
+                pos: new THREE.Vector3(6.4, 4.15, 0.8),
+                en: '4. Key Notes & a² ≥ 0',
+                vi: 'Lưu ý trọng tâm & a² ≥ 0',
+                badgeClass: 'bg-emerald-600 text-white'
+            });
+        }
+
+        // -------------------------------------------------------------------------
+        // FLOATING HTML HOTSPOT LABELS OVER 3D MODELS
+        // -------------------------------------------------------------------------
+        function createHotspotLabels() {
+            const layer = document.getElementById('labels-layer');
+            layer.innerHTML = '';
+            hotspotAnchors.forEach(anchor => {
+                const el = document.createElement('div');
+                el.id = `hotspot-${anchor.id}`;
+                el.className = 'scene-label flex flex-col items-center';
+                el.onclick = () => focusCluster(anchor.id);
+                layer.appendChild(el);
+            });
+            updateHotspotLabelsText();
+        }
+
+        function updateHotspotLabelsText() {
+            hotspotAnchors.forEach(anchor => {
+                const el = document.getElementById(`hotspot-${anchor.id}`);
+                if (!el) return;
+                el.innerHTML = `
+                    <div class="px-3 py-1.5 rounded-full shadow-lg border border-white/80 text-xs font-extrabold flex items-center gap-1.5 ${anchor.badgeClass}">
+                        <i class="fa-solid fa-volume-high text-[10px]"></i>
+                        <span>${anchor.en}</span>
+                    </div>
+                    ${state.showVietnamese ? `<div class="mt-1 px-2 py-0.5 rounded-md bg-white/95 text-slate-800 text-[10px] font-bold shadow-sm border border-slate-200">${anchor.vi}</div>` : ''}
+                `;
+            });
+        }
+
+        function updateHotspotPositions() {
+            const container = document.getElementById('canvas-container');
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+
+            hotspotAnchors.forEach(anchor => {
+                const el = document.getElementById(`hotspot-${anchor.id}`);
+                if (!el) return;
+                const projected = anchor.pos.clone().project(camera);
+                if (projected.z > 1) {
+                    el.style.display = 'none';
+                } else {
+                    el.style.display = 'flex';
+                    el.style.left = `${(projected.x * 0.5 + 0.5) * w}px`;
+                    el.style.top = `${(-(projected.y * 0.5) + 0.5) * h}px`;
+                }
+            });
+        }
+
+        function focusCluster(clusterId, triggerAudio = true) {
+            state.activeCluster = clusterId;
+            if (state.activeTab === 'vocab') state.activeTab = 'diagram';
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === clusterId) {
+                    btn.className = 'nav-btn px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 bg-slate-900 text-white shadow-sm';
+                } else {
+                    btn.className = 'nav-btn px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 text-slate-700 hover:bg-slate-100';
+                }
+            });
+
+            const view = CAMERA_VIEWS[clusterId] || CAMERA_VIEWS.overview;
+            cameraTargetPos.copy(view.pos);
+            controlsTargetLook.copy(view.look);
+            isCameraTransitioning = true;
+
+            if (triggerAudio) {
+                switchTab(state.activeTab);
+                const clusterData = LESSON5_DATA.clusters[clusterId];
+                if (state.autoSpeak && clusterData && clusterData.speechEn) {
+                    speakEnglish(clusterData.speechEn);
+                }
+            }
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('canvas-container');
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        // -------------------------------------------------------------------------
+        // ANIMATION LOOP (Live Sync with 3D Balance Scale & Parabola a^2 >= 0)
+        // -------------------------------------------------------------------------
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsed = clock.getElapsedTime();
+
+            if (isCameraTransitioning) {
+                camera.position.lerp(cameraTargetPos, 0.06);
+                controls.target.lerp(controlsTargetLook, 0.06);
+                if (camera.position.distanceTo(cameraTargetPos) < 0.05) {
+                    isCameraTransitioning = false;
+                }
+            }
+            controls.update();
+
+            // Cluster 1: Gentle staircase hover
+            propBlocks.forEach(item => {
+                item.mesh.position.y = item.baseY + Math.sin(elapsed * 2 + item.phase) * 0.06;
+            });
+
+            // Cluster 3: Balance Scale Tilt based on simulated LHS vs RHS
+            if (scaleBeam && lhsPan && rhsPan) {
+                const { simA, simB, simOp, simC } = state;
+                const newLHS = simOp === 'add' ? (simA + simC) : (simA * simC);
+                const newRHS = simOp === 'add' ? (simB + simC) : (simB * simC);
+                // Larger value weighs heavier (tilts down on that side)
+                const diff = newRHS - newLHS;
+                const targetAngle = THREE.MathUtils.clamp(-diff * 0.025, -0.34, 0.34);
+                scaleBeam.rotation.z = THREE.MathUtils.lerp(scaleBeam.rotation.z, targetAngle, 0.08);
+
+                const panOffset = Math.sin(scaleBeam.rotation.z) * 1.55;
+                lhsPan.position.y = 1.65 - panOffset;
+                rhsPan.position.y = 1.65 + panOffset;
+            }
+
+            // Cluster 4: Sphere moving along Parabola y = a^2 >= 0
+            if (parabolaBallMesh) {
+                const aNorm = THREE.MathUtils.clamp(state.simSquareA / 1.5, -2.0, 2.0);
+                const targetX = aNorm;
+                const targetY = 0.6 + 0.45 * targetX * targetX + 0.25;
+                parabolaBallMesh.position.x = THREE.MathUtils.lerp(parabolaBallMesh.position.x, targetX, 0.1);
+                parabolaBallMesh.position.y = THREE.MathUtils.lerp(parabolaBallMesh.position.y, targetY, 0.1);
+            }
+
+            renderer.render(scene, camera);
+            updateHotspotPositions();
+        }
+
+        window.onload = function () {
+            initEnglishVoices();
+            initThreeScene();
+            renderPanelContent();
+            animate();
+        };
+    </script>
+</body>
+</html>
